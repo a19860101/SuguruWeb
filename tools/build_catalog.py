@@ -39,32 +39,42 @@ def title_for(path, typ):
         raise ValueError(f"{path}: marked publish:false; remove from public website directory")
     return title, kind
 def build():
-    courses = []
-    for folder, title, tag, desc, base in GROUPS:
-        items = [list(x) for x in base]
-        seen = {x[2] for x in items if x[2]}
-        for parent, ext, typ in [("notes", ".md", "筆記"), ("slides", ".html", "簡報")]:
-            directory = ROOT / parent / folder
-            for p in sorted(directory.glob("*"+ext)):
-                if not p.is_file() or p.is_symlink() or p.name.startswith("."):
-                    continue
-                if not re.fullmatch(r"[a-zA-Z0-9_-]+"+re.escape(ext), p.name):
-                    raise ValueError(f"{p}: use English letters, digits, hyphens or underscores in filename")
-                rel = p.relative_to(ROOT).as_posix()
-                if rel in seen:
-                    continue
-                name, kind = title_for(p, typ)
-                # Replace matching placeholder without changing its position.
-                placeholder = next((x for x in items if not x[2] and x[0] == name and x[1] == kind), None)
-                if placeholder:
-                    placeholder[2] = rel
-                else:
-                    items.append([name, kind, rel])
-                seen.add(rel)
-        for item in items:
+    aliases = {"python":"python", "ai":"ai", "ai & automation":"ai", "ai 與自動化":"ai", "resolve":"resolve", "davinci resolve":"resolve"}
+    def key(name):
+        return aliases.get(name.casefold(), name.casefold())
+    courses = [dict(id=f, title=t, tag=tag, desc=d, items=[list(x) for x in base]) for f,t,tag,d,base in GROUPS]
+    groups = {c["id"]:c for c in courses}
+    seen = {x[2] for c in courses for x in c["items"] if x[2]}
+    for parent, exts, typ in [("notes", {".md"}, "筆記"), ("slides", {".html",".htm"}, "簡報")]:
+        for p in sorted((ROOT/parent).rglob("*"), key=lambda p: p.as_posix().casefold()):
+            rel = p.relative_to(ROOT).as_posix()
+            parts = p.relative_to(ROOT/parent).parts
+            if not p.is_file() or p.suffix.lower() not in exts or any(x.startswith(".") for x in parts) or any(x.is_symlink() for x in [p,*p.parents] if x != ROOT and ROOT in x.parents):
+                continue
+            name, kind = title_for(p, typ)
+            if rel in seen:
+                continue
+            folder = parts[0] if len(parts)>1 else None
+            if folder is None and parent=="notes":
+                folder = metadata(p.read_text(encoding="utf-8-sig")).get("category")
+            if not folder:
+                print(f"Warning: {rel} has no category; use a subfolder or Markdown category property")
+                continue
+            k = key(folder)
+            if k not in groups:
+                groups[k] = dict(id=k,title=folder,tag="COURSE / LEARNING",desc="講義、筆記與簡報",items=[])
+                courses.append(groups[k])
+            items = groups[k]["items"]
+            placeholder = next((x for x in items if not x[2] and x[0]==name and x[1]==kind),None)
+            if placeholder:
+                placeholder[2]=rel
+            else:
+                items.append([name,kind,rel])
+            seen.add(rel)
+    for c in courses:
+        for item in c["items"]:
             if item[2] and not (ROOT/item[2]).is_file():
-                raise ValueError(f"Missing resource: {item[2]}")
-        courses.append(dict(title=title, tag=tag, desc=desc, items=items))
+                item[2]=""
     return courses
 if __name__ == "__main__":
     catalog = build()
