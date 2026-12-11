@@ -36,9 +36,6 @@ def title_for(path, typ):
         raise ValueError(f"{path}: marked publish:false; remove from public website directory")
     return title, kind
 def build():
-    aliases = {"python":"python", "ai":"ai", "ai & automation":"ai", "ai 與自動化":"ai", "resolve":"resolve", "davinci resolve":"resolve"}
-    def key(name):
-        return aliases.get(name.casefold(), name.casefold())
     courses = [dict(id=f, title=t, tag=tag, desc=d, items=[list(x) for x in base if x[2] and (ROOT/x[2]).is_file()]) for f,t,tag,d,base in GROUPS]
     groups = {c["id"]:c for c in courses}
     seen = {x[2] for c in courses for x in c["items"] if x[2]}
@@ -57,7 +54,7 @@ def build():
             if not folder:
                 print(f"Warning: {rel} has no category; use a subfolder or Markdown category property")
                 continue
-            k = key(folder)
+            k = folder
             if k not in groups:
                 groups[k] = dict(id=k,title=folder,tag="COURSE / LEARNING",desc="講義、筆記與簡報",items=[])
                 courses.append(groups[k])
