@@ -5,11 +5,14 @@ import re
 import html
 ROOT = Path(__file__).resolve().parents[1]
 GROUPS = [
-    ("python", "Python", "01 / PROGRAMMING", "程式設計與資料應用", [
-        ["Python 基礎", "講義", "notes/python-basics.md"],
-        ["Pandas 資料整理", "簡報", "slides/pandas-intro.html"]]),
-    ("ai", "AI & Automation", "02 / TECHNOLOGY", "人工智慧與自動化", []),
-    ("resolve", "DaVinci Resolve", "03 / CREATIVE", "影音剪輯與影像創作", [])
+   ("python", "Python",
+     "01 / PROGRAMMING", "程式設計與資料應用", []),
+
+    ("ai", "AI & Automation",
+     "02 / TECHNOLOGY", "人工智慧與自動化", []),
+
+    ("resolve", "DaVinci Resolve",
+     "03 / CREATIVE", "影音剪輯與影像創作", [])
 ]
 def metadata(text):
     match = re.match(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", text, re.S)
