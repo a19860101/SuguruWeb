@@ -7,12 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = [
     ("python", "Python", "01 / PROGRAMMING", "程式設計與資料應用", [
         ["Python 基礎", "講義", "notes/python-basics.md"],
-        ["網路爬蟲", "筆記", ""],
         ["Pandas 資料整理", "簡報", "slides/pandas-intro.html"]]),
-    ("ai", "AI & Automation", "02 / TECHNOLOGY", "人工智慧與自動化", [
-        ["生成式 AI 基礎", "講義", ""], ["API 與 Webhook", "筆記", ""], ["自動化工作流程", "簡報", ""]]),
-    ("resolve", "DaVinci Resolve", "03 / CREATIVE", "影音剪輯與影像創作", [
-        ["剪輯基礎", "講義", ""], ["色彩與調色", "筆記", ""], ["Fusion 動態效果", "簡報", ""]])
+    ("ai", "AI & Automation", "02 / TECHNOLOGY", "人工智慧與自動化", []),
+    ("resolve", "DaVinci Resolve", "03 / CREATIVE", "影音剪輯與影像創作", [])
 ]
 def metadata(text):
     match = re.match(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", text, re.S)
@@ -42,7 +39,7 @@ def build():
     aliases = {"python":"python", "ai":"ai", "ai & automation":"ai", "ai 與自動化":"ai", "resolve":"resolve", "davinci resolve":"resolve"}
     def key(name):
         return aliases.get(name.casefold(), name.casefold())
-    courses = [dict(id=f, title=t, tag=tag, desc=d, items=[list(x) for x in base]) for f,t,tag,d,base in GROUPS]
+    courses = [dict(id=f, title=t, tag=tag, desc=d, items=[list(x) for x in base if x[2] and (ROOT/x[2]).is_file()]) for f,t,tag,d,base in GROUPS]
     groups = {c["id"]:c for c in courses}
     seen = {x[2] for c in courses for x in c["items"] if x[2]}
     for parent, exts, typ in [("notes", {".md"}, "筆記"), ("slides", {".html",".htm"}, "簡報")]:
@@ -65,16 +62,8 @@ def build():
                 groups[k] = dict(id=k,title=folder,tag="COURSE / LEARNING",desc="講義、筆記與簡報",items=[])
                 courses.append(groups[k])
             items = groups[k]["items"]
-            placeholder = next((x for x in items if not x[2] and x[0]==name and x[1]==kind),None)
-            if placeholder:
-                placeholder[2]=rel
-            else:
-                items.append([name,kind,rel])
+            items.append([name,kind,rel])
             seen.add(rel)
-    for c in courses:
-        for item in c["items"]:
-            if item[2] and not (ROOT/item[2]).is_file():
-                item[2]=""
     return courses
 if __name__ == "__main__":
     catalog = build()
