@@ -40,3 +40,17 @@ Python 基礎已有範例講義。首頁 → Python → 開啟資源。
 各頁導覽列新增「搜尋」，可即時搜尋課程、教材名稱、分類、描述和影音資料；支援多關鍵字（空格分隔）、大小寫不敏感、資源類型篩選、搜尋網址及空結果提示。
 搜尋索引直接由 courses.js 與 videos-data.js 建立，不需手動維護。尚未上傳的教材會標示準備中並返回課程，不會產生無效連結。
 目前是資料索引搜尋，不包含 Markdown 或簡報全文。純前端搜尋可直接雙擊 HTML 測試。
+
+## V1.7 自動教材索引（Netlify）
+僅將已確認可公開的檔案放入網站儲存庫。不要同步私人 Vault。publish:true 只是標記，並不是存取控制；任何放入網站根目錄的檔案都可能被公開。發現 publish:false 的掃描筆記會使建置失敗，但不能保護已提交或已部署的資料。
+
+分類資料夾：
+- notes/python/、notes/ai/、notes/resolve/：Markdown
+- slides/python/、slides/ai/、slides/resolve/：已輸出的可信任 HTML
+- 檔名採英文、數字、連字號、底線；支援各分類第一層。
+- Markdown 可用 YAML 的 title、type（講義或筆記），缺少時使用 H1 或檔名；HTML 使用 title 標籤。
+- 圖片與附件仍須手動一起複製並使用相對連結。不要放入未確認可公開的文件。
+- netlify.toml 會設定 Python 建置指令，產出 courses.js；不需要 Node.js 或第三方 Python 套件。
+- 本機先執行 python tools/build_catalog.py 再啟動 python -m http.server 8000。
+- 既有三個課程及範例保留。新增課程類別可改 tools/build_catalog.py 的 GROUPS；courses.js 為生成檔，不再手動編輯它。
+- 如 Netlify 建置失敗，查看 Deploy log，確認 Python 可用與檔名規範。

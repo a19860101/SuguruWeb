@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s);
 const p=new URLSearchParams(location.search),ci=Number(p.get('course')??0),li=Number(p.get('lesson')??2);
-const item=courses[ci]?.items?.[li];
+const requested=p.get('resource');
+const item=requested?courses[ci]?.items?.find(x=>x[2]===requested):courses[ci]?.items?.[li];
 $('#slide-back').href='course.html?id='+(courses[ci]?ci:0);
 const status=s=>$('#slide-status').textContent=s;
 const stage=$('#slide-stage'),frame=$('#slide-frame');

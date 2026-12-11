@@ -13,7 +13,7 @@ function render(filter='all'){
  const row=el('article','lesson'),number=el('span','lesson-number',String(index+1).padStart(2,'0')),body=el('div','lesson-title');
  body.append(el('small','',type),el('h3','',title));
  const action=el(url?'a':'span',url?'lesson-open':'pending',url?'開啟資源 ↗':'準備中');
- if(url)action.href=/\.md$/i.test(url)?'reader.html?course='+i+'&lesson='+index:type==='簡報'&&/\.html?$/i.test(url)?'presentation.html?course='+i+'&lesson='+index:url;
+ if(url)action.href=/\.md$/i.test(url)?'reader.html?course='+i+'&lesson='+index+'&resource='+encodeURIComponent(url):type==='簡報'&&/\.html?$/i.test(url)?'presentation.html?course='+i+'&lesson='+index+'&resource='+encodeURIComponent(url):url;
  row.append(number,body,action);list.append(row);
  });
  if(!list.children.length)list.append(el('p','pending','此分類目前沒有資源。'));

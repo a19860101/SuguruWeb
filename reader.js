@@ -1,7 +1,8 @@
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
 const ci=Number(params.get('course')??0),li=Number(params.get('lesson')??0);
-const item=courses[ci]?.items?.[li];
+const requested=params.get('resource');
+const item=requested?courses[ci]?.items?.find(x=>x[2]===requested):courses[ci]?.items?.[li];
 const path=item?.[2]||'';
 let currentText='',currentName='note.md',objectUrls=[];
 $('#reader-back').href='course.html?id='+ (courses[ci]?ci:0);
