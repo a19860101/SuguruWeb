@@ -3,10 +3,10 @@ const types=['全部','課程','講義','筆記','簡報','影片','播放清單
 function buildIndex(courseData,videoData){
  const result=[];
  courseData.forEach((c,i)=>{
-  result.push({title:c.title,type:'課程',category:c.title,description:c.desc,url:'course.html?id='+i,ready:true});
+  result.push({title:c.title,type:'課程',category:c.title,description:c.desc,url:'course.html?id='+i+'&group='+encodeURIComponent(c.id),ready:true});
   c.items.forEach(([title,type,path],j)=>{
-   let url='course.html?id='+i;
-   if(path)url=/\.md$/i.test(path)?'reader.html?course='+i+'&lesson='+j+'&resource='+encodeURIComponent(path):type==='簡報'&&/\.html?$/i.test(path)?'presentation.html?course='+i+'&lesson='+j+'&resource='+encodeURIComponent(path):path;
+   let url='course.html?id='+i+'&group='+encodeURIComponent(c.id);
+   if(path)url=/\.md$/i.test(path)?'reader.html?course='+i+'&group='+encodeURIComponent(c.id)+'&lesson='+j+'&resource='+encodeURIComponent(path):type==='簡報'&&/\.html?$/i.test(path)?'presentation.html?course='+i+'&group='+encodeURIComponent(c.id)+'&lesson='+j+'&resource='+encodeURIComponent(path):path;
    result.push({title,type,category:c.title,description:c.desc,url,ready:!!path});
   });
  });

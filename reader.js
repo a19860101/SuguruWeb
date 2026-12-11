@@ -1,11 +1,13 @@
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
-const ci=Number(params.get('course')??0),li=Number(params.get('lesson')??0);
+let ci=Number(params.get('course')??0),li=Number(params.get('lesson')??0);
+const group=params.get('group');
+if(group)ci=courses.findIndex(c=>c.id===group);
 const requested=params.get('resource');
 const item=requested?courses[ci]?.items?.find(x=>x[2]===requested):courses[ci]?.items?.[li];
 const path=item?.[2]||'';
 let currentText='',currentName='note.md',objectUrls=[];
-$('#reader-back').href='course.html?id='+ (courses[ci]?ci:0);
+$('#reader-back').href='course.html?id='+ (courses[ci]?ci:0)+'&group='+encodeURIComponent(courses[ci]?.id||courses[0].id);
 function status(message){$('#reader-status').textContent=message}
 function render(text,name,base){
  currentText=text;currentName=name;$('#download-note').disabled=false;
@@ -32,4 +34,4 @@ function render(text,name,base){
 $('#local-note').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{render(await f.text(),f.name,null);status('本機預覽 · '+f.name+'（相對圖片需透過網站載入）')}catch{status('無法讀取檔案')}};
 $('#download-note').onclick=()=>{const u=URL.createObjectURL(new Blob([currentText],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=currentName;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('#print-note').onclick=()=>window.print();
-(async()=>{if(!/\.md$/i.test(path)){status('請選擇 Markdown 教材或開啟本機筆記。');return}if(location.protocol==='file:'&&path==='notes/python-basics.md'){render(sampleNote,'python-basics.md',new URL(path,location.href));return}try{const u=new URL(path,location.href);if(u.origin!==location.origin)throw Error();const r=await fetch(u);if(!r.ok)throw Error();render(await r.text(),path.split('/').pop(),u)}catch{status('無法載入筆記。若直接開啟 HTML，請使用「開啟本機 Markdown」，或啟動本機伺服器。')}})();
+(async()=>{if(!/\.md$/i.test(path)){status('請選擇 Markdown 教材或開啟本機筆記。');return}if(location.protocol==='file:'&&path==='notes/python-basics.md'){render(sampleNote,'python-basics.md',new URL(path.split('/').map(encodeURIComponent).join('/'),location.href));return}try{const u=new URL(path.split('/').map(encodeURIComponent).join('/'),location.href);if(u.origin!==location.origin)throw Error();const r=await fetch(u);if(!r.ok)throw Error();render(await r.text(),path.split('/').pop(),u)}catch{status('無法載入筆記。若直接開啟 HTML，請使用「開啟本機 Markdown」，或啟動本機伺服器。')}})();
