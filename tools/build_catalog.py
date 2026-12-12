@@ -12,7 +12,9 @@ GROUPS = [
      "02 / TECHNOLOGY", "人工智慧與自動化", []),
 
     ("resolve", "DaVinci Resolve",
-     "03 / CREATIVE", "影音剪輯與影像創作", [])
+     "03 / CREATIVE", "影音剪輯與影像創作", []),
+   ("video_editing", "Video Editing",
+     "04 / EDITING", "影片剪輯", [])
 ]
 def metadata(text):
     match = re.match(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", text, re.S)
