@@ -1,0 +1,31 @@
+---
+import '../style.css';
+const { title, description = 'Suguru 分享 Python、AI 自動化、DaVinci Resolve 與影音剪輯教學。', home = false } = Astro.props;
+const nav = [
+  ['/#resources', '教學資源'], ['/videos.html', '影音教學'],
+  ['/#about', '關於我'], ['/search.html', '搜尋'],
+];
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{home ? 'Suguru. — Learn & Create' : title + ' — Suguru.'}</title>
+    <meta name="description" content={description} />
+    <slot name="head" />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href={home ? '#home' : '/'}>Suguru.</a>
+      <nav aria-label="主要導覽">
+        {nav.map(([url, label]) => <a href={url} aria-current={Astro.url.pathname === url ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </header>
+    <slot />
+    <footer>
+      <span>© {new Date().getFullYear()} Suguru.</span>
+      {home ? <a href="#home">Back to top ↑</a> : <a href="/">返回首頁 ↗</a>}
+    </footer>
+  </body>
+</html>

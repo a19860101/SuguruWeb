@@ -1,3 +1,4 @@
+import { videoLibrary, videoCategories, youtubeUrl, embedUrl, videoThumbnail } from './videos-data.js';
 const $=s=>document.querySelector(s);
 let category='全部',kind='全部';
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}

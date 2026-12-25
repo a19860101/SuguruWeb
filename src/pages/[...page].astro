@@ -1,0 +1,23 @@
+---
+import { getEntry, render } from 'astro:content';
+import { catalog } from '../catalog.js';
+import Course from '../Course.astro';
+import Reader from '../Reader.astro';
+
+export async function getStaticPaths() {
+  const courses = await catalog();
+  return courses.flatMap(course => [
+    { params: { page: 'courses/' + course.id }, props: { course, courses } },
+    ...course.items.filter(item => item.type !== '簡報').map(item => ({
+      params: { page: 'notes/' + item.id }, props: { course, item },
+    })),
+  ]);
+}
+
+const { course, courses, item } = Astro.props;
+const note = item && await getEntry('notes', item.id);
+const { Content, headings } = note ? await render(note) : {};
+---
+{item ? (
+  <Reader course={course} item={item} headings={headings}><Content /></Reader>
+) : <Course course={course} courses={courses} />}

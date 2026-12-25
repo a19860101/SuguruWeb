@@ -1,0 +1,25 @@
+---
+import Layout from '../Layout.astro';
+import Legacy from '../Legacy.astro';
+---
+<Layout title="Slides">
+<main class="wrap archive">
+<a class="back" id="slide-back" href="/#resources">← 返回教學資源</a>
+<div class="reader-heading">
+<p class="label">LEARNING ARCHIVE / SLIDES</p>
+<h1 id="slide-title">Slides.</h1>
+<div class="reader-tools">
+<button id="fullscreen" disabled>全螢幕播放 ⛶</button>
+<a id="original" class="slide-action" target="_blank" rel="noopener" hidden>另開簡報 ↗</a>
+<a id="download" class="slide-action" download hidden>下載 HTML ↓</a>
+</div>
+<p id="slide-status" role="status">此簡報尚未上架。</p>
+</div>
+<div id="slide-stage" class="slide-stage" hidden>
+<iframe id="slide-frame" title="課程簡報" sandbox="allow-scripts" allow="fullscreen" allowfullscreen>
+</iframe>
+</div>
+<p class="slide-hint">點擊簡報畫面後，可使用簡報本身的操作按鈕或鍵盤翻頁。若嵌入模式功能受限，可另開原始簡報。</p>
+</main>
+<Legacy mode="slides" />
+</Layout>

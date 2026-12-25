@@ -1,0 +1,38 @@
+---
+import Layout from './Layout.astro';
+import { encodePath } from './catalog.js';
+const { item, course, headings = [] } = Astro.props;
+const title = item?.title ?? 'Notes.';
+const filename = item?.path.split('/').pop();
+---
+<Layout title={title} description={item && (title + '｜' + course.title + ' ' + item.type)}>
+  <main class="wrap archive">
+    <a class="back" id="reader-back" href={course?.url ?? '/#resources'}>← 返回教學資源</a>
+    <div class="reader-heading">
+      <p class="label">LEARNING ARCHIVE / NOTES</p>
+      <h1 id="reader-title">{title}</h1>
+      <div class="reader-tools">
+        <label class="file-button">開啟本機 Markdown<input type="file" id="local-note" accept=".md,.markdown,text/markdown,text/plain" /></label>
+        <a class="slide-action" id="download-note" hidden={!item} href={item && '/' + encodePath(item.path)} download={filename}>下載 Markdown ↓</a>
+        <button id="print-note">列印 / PDF</button>
+      </div>
+      <p id="reader-status" role="status">{item ? '閱讀模式 · ' + filename : '請選擇 Markdown 教材或開啟本機筆記。'}</p>
+    </div>
+    <div class="reader-layout">
+      <aside>
+        <p class="label">CONTENTS / 文章目錄</p>
+        <nav id="toc" aria-label="文章目錄">
+          {headings.map(({ depth, slug, text }, i) => depth <= 4 && (i || depth !== 1) ?
+            <a class={'toc-h' + depth} href={'#' + slug}>{text}</a> : null)}
+        </nav>
+      </aside>
+      <article id="note" class="markdown"><slot /></article>
+    </div>
+  </main>
+<style is:global>
+  .markdown > h1:first-child { display: none; }
+  .reader-heading h1, .lesson-title, .course h3, .archive-heading h1 { overflow-wrap: anywhere; }
+  @media (max-width: 760px) { .reader-layout { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script src="../reader.js"></script>
+</Layout>

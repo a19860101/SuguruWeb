@@ -1,0 +1,31 @@
+---
+import Layout from '../Layout.astro';
+import { catalog } from '../catalog.js';
+const courses = await catalog();
+---
+<Layout title="Search.">
+<main class="wrap archive">
+<a class="back" href="/">← 返回首頁</a>
+<div class="archive-heading">
+<p class="label">RESOURCE INDEX / 資源搜尋</p>
+<h1>Search.</h1>
+<p>探索所有課程、教材與影音教學。</p>
+<form id="search-form" class="search-bar" role="search">
+<label for="query" class="sr-only">搜尋關鍵字</label>
+<input id="query" type="search" placeholder="例如：Python、Pandas、調色" autocomplete="off">
+<button type="submit">搜尋 ↗</button>
+</form>
+</div>
+<section>
+<p class="label">FILTER / 資源類型</p>
+<div class="filters" id="search-filters" aria-label="資源類型">
+</div>
+<p id="search-count" role="status" aria-live="polite">
+</p>
+<div id="search-results" data-courses={JSON.stringify(courses)}>
+</div>
+</section>
+</main>
+<script src="../../search.js">
+</script>
+</Layout>

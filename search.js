@@ -1,15 +1,14 @@
+import { videoLibrary } from './videos-data.js';
 // 搜尋索引由既有課程與影音清單即時建立，不需額外維護。
 const types=['全部','課程','講義','筆記','簡報','影片','播放清單'];
 function buildIndex(courseData,videoData){
  const result=[];
- courseData.forEach((c,i)=>{
-  result.push({title:c.title,type:'課程',category:c.title,description:c.desc,url:'course.html?id='+i+'&group='+encodeURIComponent(c.id),ready:true});
-  c.items.forEach(([title,type,path],j)=>{
-   let url='course.html?id='+i+'&group='+encodeURIComponent(c.id);
-   if(path)url=/\.md$/i.test(path)?'reader.html?course='+i+'&group='+encodeURIComponent(c.id)+'&lesson='+j+'&resource='+encodeURIComponent(path):type==='簡報'&&/\.html?$/i.test(path)?'presentation.html?course='+i+'&group='+encodeURIComponent(c.id)+'&lesson='+j+'&resource='+encodeURIComponent(path):path;
-   result.push({title,type,category:c.title,description:c.desc,url,ready:!!path});
-  });
- });
+ for(const c of courseData){
+  result.push({title:c.title,type:'課程',category:c.title,description:c.desc,url:c.url,ready:true});
+  for(const {title,type,url} of c.items){
+   result.push({title,type,category:c.title,description:c.desc,url,ready:true});
+  }
+ }
  videoData.forEach(v=>result.push({title:v.title,type:v.type==='playlist'?'播放清單':'影片',category:v.category,description:v.label,url:'videos.html?id='+encodeURIComponent(v.id),ready:true}));
  return result;
 }
@@ -18,8 +17,7 @@ function searchIndex(index,query,type='全部'){
  const words=normalize(query).split(/\s+/).filter(Boolean);
  return index.filter(x=>(type==='全部'||x.type===type)&&words.every(w=>normalize([x.title,x.category,x.description,x.type].join(' ')).includes(w))).map((x,i)=>({x,i,score:words.reduce((n,w)=>n+(normalize(x.title).includes(w)?3:0)+(normalize(x.category).includes(w)?1:0),0)})).sort((a,b)=>b.score-a.score||a.i-b.i).map(x=>x.x);
 }
-if(typeof module!=='undefined')module.exports={buildIndex,searchIndex};
-if(typeof document!=='undefined'){
+const courses = JSON.parse(document.querySelector('#search-results').dataset.courses);
  const $=s=>document.querySelector(s),index=buildIndex(courses,videoLibrary),params=new URLSearchParams(location.search);
  let type=types.includes(params.get('type'))?params.get('type'):'全部';
  const input=$('#query');input.value=params.get('q')||'';
@@ -36,4 +34,3 @@ if(typeof document!=='undefined'){
   updateURL();
  }
  input.addEventListener('input',render);$('#search-form').onsubmit=e=>{e.preventDefault();render()};render();
-}

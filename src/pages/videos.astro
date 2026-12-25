@@ -1,0 +1,45 @@
+---
+import Layout from '../Layout.astro';
+---
+<Layout title="Watch.">
+<main class="wrap archive">
+<a href="/#videos" class="back">← 返回首頁</a>
+<div class="archive-heading">
+<p class="label">02 / VIDEO ARCHIVE</p>
+<h1>Watch.</h1>
+<p>影音教學與學習播放清單。</p>
+</div>
+<section id="watch-player" class="watch-player" hidden>
+<div class="watch-heading">
+<div>
+<p class="label">NOW PLAYING</p>
+<h2 id="watch-title">
+</h2>
+</div>
+<button id="close-player" class="slide-action" type="button">關閉 ×</button>
+</div>
+<div class="slide-stage" id="watch-stage">
+</div>
+<p class="slide-hint">如果影片無法嵌入播放，請使用 YouTube 原始連結。</p>
+<div class="reader-tools">
+<a id="youtube-link" class="slide-action" target="_blank" rel="noopener noreferrer">在 YouTube 觀看 ↗</a>
+<button id="watch-fullscreen" type="button">全螢幕 ⛶</button>
+</div>
+<p id="watch-status" role="status">
+</p>
+</section>
+<section>
+<p class="label">BROWSE / 瀏覽影片</p>
+<div class="filters" id="video-filters" aria-label="主題分類">
+</div>
+<div class="filters" id="type-filters" aria-label="內容類型">
+</div>
+<p id="video-count" role="status">
+</p>
+<div class="grid watch-grid" id="watch-list">
+</div>
+</section>
+</main>
+<script src="../../videos-page.js">
+</script>
+</Layout>
