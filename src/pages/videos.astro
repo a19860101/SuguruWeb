@@ -1,14 +1,11 @@
 ---
 import Layout from '../Layout.astro';
+import VideoCard from '../VideoCard.astro';
+import { videoLibrary } from '../../videos-data.js';
 ---
-<Layout title="Watch.">
+<Layout title="教學影片">
 <main class="wrap archive">
-<a href="/#videos" class="back">← 返回首頁</a>
-<div class="archive-heading">
-<p class="label">02 / VIDEO ARCHIVE</p>
-<h1>Watch.</h1>
-<p>影音教學與學習播放清單。</p>
-</div>
+<h1 class="page-title">教學影片</h1>
 <section id="watch-player" class="watch-player" hidden>
 <div class="watch-heading">
 <div>
@@ -29,7 +26,7 @@ import Layout from '../Layout.astro';
 </p>
 </section>
 <section>
-<p class="label">BROWSE / 瀏覽影片</p>
+
 <div class="filters" id="video-filters" aria-label="主題分類">
 </div>
 <div class="filters" id="type-filters" aria-label="內容類型">
@@ -37,6 +34,8 @@ import Layout from '../Layout.astro';
 <p id="video-count" role="status">
 </p>
 <div class="grid watch-grid" id="watch-list">
+  {videoLibrary.map(video => <VideoCard video={video} archive />)}
+  <p class="pending" hidden>此分類尚未新增影片。</p>
 </div>
 </section>
 </main>

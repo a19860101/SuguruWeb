@@ -1,9 +1,9 @@
 ---
 import '../style.css';
+import QuickSearch from './QuickSearch.astro';
 const { title, description = 'Suguru 分享 Python、AI 自動化、DaVinci Resolve 與影音剪輯教學。', home = false } = Astro.props;
 const nav = [
-  ['/#resources', '教學資源'], ['/videos.html', '影音教學'],
-  ['/#about', '關於我'], ['/search.html', '搜尋'],
+  ['/about.html', '關於我'], ['/articles.html', '所有文章'], ['/videos.html', '教學影片'],
 ];
 ---
 <!doctype html>
@@ -11,21 +11,33 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f6f0" />
     <title>{home ? 'Suguru. — Learn & Create' : title + ' — Suguru.'}</title>
     <meta name="description" content={description} />
     <slot name="head" />
   </head>
   <body>
-    <header>
-      <a class="logo" href={home ? '#home' : '/'}>Suguru.</a>
-      <nav aria-label="主要導覽">
+    <header id="top">
+      <a href="/" class="mark" aria-label="Suguru 首頁">
+        <svg viewBox="-25 -25 50 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.6">
+          <path d="M0-22V22M-22 0H22M-15.56-15.56L15.56 15.56M15.56-15.56L-15.56 15.56"/>
+          <path transform="rotate(22.5)" d="M0-22V22M-22 0H22M-15.56-15.56L15.56 15.56M15.56-15.56L-15.56 15.56"/>
+        </svg>
+        <span class="wordmark">Suguru<i>.</i></span>
+      </a>
+      <nav aria-label="主要選單">
         {nav.map(([url, label]) => <a href={url} aria-current={Astro.url.pathname === url ? 'page' : undefined}>{label}</a>)}
+        <a href="/search.html" id="search" aria-label="全域搜尋" title="全域搜尋  /" aria-haspopup="dialog">
+          <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none"><circle cx="10.4" cy="10.4" r="7.35"/><path d="m16 16 5.5 5.5"/></svg>
+        </a>
       </nav>
     </header>
+    <QuickSearch />
     <slot />
     <footer>
+      <a class="wordmark" href="/">Suguru<i>.</i></a>
       <span>© {new Date().getFullYear()} Suguru.</span>
-      {home ? <a href="#home">Back to top ↑</a> : <a href="/">返回首頁 ↗</a>}
+      <a href="#top">回到頂端</a>
     </footer>
   </body>
 </html>

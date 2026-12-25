@@ -13,6 +13,8 @@ Astro 負責產生靜態網頁。GitHub 儲存文章與網站程式碼，Netlify
 title: Python 變數
 type: 講義
 publish: true
+date: 2026-12-25
+featured: false
 ---
 
 # Python 變數
@@ -28,10 +30,18 @@ publish: true
 - 根目錄的兩份舊範例仍可用原網址直接開啟。未分類的檔案不會列入課程。直接放在 notes 下的 Markdown 可用 category 指定分類。
 - **此儲存庫是公開的。** 私人筆記和草稿請留在獨立的私人儲存庫。publish 設為 false 會讓建置失敗，無法隱藏已提交的檔案。notes 和 slides 的附件也會隨網站公開。
 
+## 首頁與文章封面
+
+- 在 Markdown 檔頭加入 `featured: true` 就能指定精選文章。只要保留一篇精選即可。若有多篇，顯示日期最新的一篇。若都未指定，顯示最新文章。
+- `date` 請填發布日期，格式為 YYYY-MM-DD。未填日期的文章排在有日期的文章之後。建立新文章時記得換成該篇的日期。
+- `summary` 是選填的簡介，會顯示在文章卡片，也能用全域搜尋找到。
+- 想用自己的封面時，將圖片放在文章旁，檔頭填 `cover: cover.jpg`。也能用以 / 開頭的站內網址或 HTTPS 圖片。沒有設定時，網站使用原站色系的預設插圖。
+- 首頁下方顯示最多三篇其他文章，不會重複橫幅上的內容。所有文章頁會列出完整清單。獨立簡報可從課程分類或搜尋找到。
+
 ## 維護網站
 
-- 首頁與「最近更新」在 `src/pages/index.astro`。共用導覽列、頁尾在 `src/Layout.astro`。配色及版面在 `style.css`。
-- 影片與播放清單在 `videos-data.js`，首頁顯示前三筆。搜尋只比對標題、分類、描述與類型。
+- 首頁與「最新文章」在 `src/pages/index.astro`。共用導覽列、頁尾在 `src/Layout.astro`。配色及版面在 `style.css`。
+- 影片與播放清單在 `videos-data.js`，首頁顯示前三筆。使用放大鏡、斜線鍵或 Ctrl / Command + K 開啟搜尋，比對標題、分類、摘要、描述和類型。
 - 舊的 course.html 和 reader.html 會依網址參數導向新頁面。播放簡報、影片及搜尋仍可使用原本網址。開啟本機 Markdown 時由瀏覽器解析檔案。
 - Netlify 的指令由 `netlify.toml` 設定為 `npm run build`，發布目錄為 `dist`。網站不需要 Python、額外 CMS 或資料庫。
 

@@ -1,0 +1,14 @@
+---
+import Cover from './Cover.astro';
+const { article } = Astro.props;
+---
+<a class="card article-card" href={article.url}>
+  <div class="cover"><Cover article={article} /></div>
+  <div class="card-copy">
+    <div class="info"><span>{article.category}</span><span>{article.type}</span>
+      {article.date && <time datetime={article.date}>{article.date.replaceAll('-', '.')}</time>}
+    </div>
+    <h3 class="name">{article.title}</h3>
+    {article.summary && <p>{article.summary}</p>}
+  </div>
+</a>

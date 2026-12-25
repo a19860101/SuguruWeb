@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import { readFile, readdir } from 'node:fs/promises';
-import { basename, extname } from 'node:path';
+import { basename, extname, posix } from 'node:path';
 import { decodeHTML } from 'entities';
 
 const groups = [
@@ -38,7 +38,11 @@ export async function catalog() {
     const group = id.includes('/') ? id.split('/')[0] : data.category;
     if (!group) continue;
     const title = data.title || body?.match(/^#\s+(.+)$/m)?.[1].trim() || basename(id);
+    const cover = data.cover && (/^(https?:\/\/|\/)/i.test(data.cover)
+      ? data.cover : encodePath(posix.resolve('/', posix.dirname(filePath), data.cover)));
     add(group, { title, type: data.type, path: filePath, id,
+      featured: data.featured, date: data.date?.toISOString().slice(0, 10),
+      summary: data.summary, cover,
       url: '/notes/' + encodePath(id) + '.html' });
   }
   const paths = await Array.fromAsync(slidePaths('slides'));

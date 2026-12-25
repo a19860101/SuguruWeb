@@ -4,6 +4,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { decodeHTML } from 'entities';
 import { videoLibrary } from './videos-data.js';
 
+import { articlesFor } from './src/articles.js';
+import { buildIndex, searchIndex } from './src/search-index.js';
+
 const read = path => readFileSync('dist/' + path, 'utf8');
 const courses = JSON.parse(decodeHTML(read('search.html').match(/data-courses="([^"]+)"/)[1]));
 
@@ -39,4 +42,41 @@ test('old entry points still exist and build sources stay out of dist', () => {
   for (const file of ['src','tools','package.json','netlify.toml','courses.js']) {
     assert.equal(existsSync('dist/' + file), false);
   }
+});
+
+test('the feature wins over a newer note and falls back to the newest article', () => {
+  const old = { id: 'old', date: '2026-02-10', featured: true };
+  const latest = { id: 'new', date: '2026-04-15' };
+  const items = [old, latest, { type: '簡報' }];
+  const list = () => articlesFor([{ items }]);
+  assert.equal(list().lead.id, old.id);
+  assert.deepEqual(list().recent.map(item => item.id), [latest.id]);
+  old.featured = false;
+  assert.equal(list().lead.id, latest.id);
+  assert.equal(articlesFor([]).lead, undefined);
+});
+
+test('home, archive, navigation and video cards use the real catalog', () => {
+  const { articles, lead } = articlesFor(courses);
+  const home = read('index.html');
+  const archive = read('articles.html');
+  if (lead) {
+    assert.equal(home.split('href="' + lead.url + '"').length, 2);
+  }
+  for (const article of articles) assert.ok(archive.includes('href="' + article.url + '"'));
+  for (const video of videoLibrary) assert.ok(read('videos.html').includes('data-video="' + video.id + '"'));
+  for (const page of ['index', 'articles', 'about', 'videos', 'search', 'reader', 'presentation']) {
+    const body = read(page + '.html');
+    assert.ok(body.includes('id="find"'));
+    for (const link of ['about','articles','videos','search']) assert.ok(body.includes('href="/' + link + '.html"'));
+  }
+});
+
+test('search combines multiple words, video links work from nested article URLs', () => {
+  const index = buildIndex(courses, videoLibrary);
+  for (const item of index) {
+    assert.ok(item.url.startsWith('/'));
+    assert.ok(searchIndex(index, item.category + ' ' + item.title, item.type).includes(item));
+  }
+  assert.deepEqual(searchIndex(index, 'no_such_resource_45678'), []);
 });

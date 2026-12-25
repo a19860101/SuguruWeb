@@ -1,83 +1,54 @@
 ---
 import Layout from '../Layout.astro';
+import Cover from '../Cover.astro';
+import ArticleCard from '../ArticleCard.astro';
+import VideoCard from '../VideoCard.astro';
+import { articlesFor } from '../articles.js';
 import { catalog } from '../catalog.js';
 import { videoLibrary } from '../../videos-data.js';
 
 const courses = await catalog();
-const updates = [
-  ['PYTHON','Pandas 資料整理與分析','python'],
-  ['AI','認識 API 與自動化流程','ai'],
-  ['RESOLVE','DaVinci Resolve 影像創作','resolve'],
-];
+const { lead, recent } = articlesFor(courses);
 ---
 <Layout home>
-  <main id="home">
-    <section class="hero">
-      <div class="word">Learn.</div>
-      <div class="intro">學習、創作、分享。<small>Notes on technology & creativity.</small></div>
-      <div class="word create">Create.</div>
-      <a href="#resources" class="explore">探索教學資源 ↘</a>
-    </section>
-    <section class="resources" id="resources">
-      <div class="wrap">
-        <p class="label">01 / 教學資源</p>
-        <h2>Contents.</h2>
-        <div id="courses" class="grid">
-          {courses.map(c => (
-            <a class="course" href={c.url}>
-              <span class="num">{c.tag}</span><h3>{c.title}</h3><p>{c.desc}</p>
-              <span class="bottom"><span>講義・筆記・簡報</span><span class="arrow">↗</span></span>
-            </a>
-          ))}
+  <main id="home" class="wrap">
+    {lead && (
+      <a class:list={['hero', { 'with-photo': lead.cover, 'long-title': lead.title.length > 23 }]}
+         href={lead.url} aria-label={'閱讀文章「' + lead.title + '」'}>
+        <div class="banner-art"><Cover article={lead} banner /></div>
+        <div class="hero-text">
+          <p class="eyebrow">{lead.featured ? '精選文章' : '最新文章'}</p>
+          <h1>{lead.title}</h1>
+          <span class="more">閱讀文章</span>
         </div>
-      </div>
-    </section>
-    <section class="wrap section" id="videos">
-      <p class="label">02 / 影音教學</p><h2>Watch.</h2>
-      <div class="grid" id="videos-list">
-        {videoLibrary.slice(0,3).map(v => (
-          <a class="video" href={'/videos.html?id=' + encodeURIComponent(v.id)}>
-            <div class="video-art video-thumb">
-              <span>{v.label} ↗</span>
-              {v.type === 'video' && <img loading="lazy" alt="" src={'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'} />}
-              <span class="play-mark">{v.type === 'playlist' ? '☰' : '▶'}</span>
-            </div>
-            <h3>{v.title}</h3>
-          </a>
-        ))}
-      </div>
-      <a class="explore" href="/videos.html">查看所有影音教學 ↗</a>
-    </section>
-    <section class="wrap section" id="journal">
-      <p class="label">03 / 最近更新</p><h2>Journal.</h2>
-      <div id="updates">
-        {updates.map(([tag,title,id]) => (
-          <a class="entry" href={courses.find(c => c.id === id)?.url}>
-            <span>{tag}</span><span>{title}</span><span>↗</span>
-          </a>
-        ))}
-      </div>
-    </section>
-    <section class="resources" id="about">
-      <div class="wrap">
-        <p class="label">04 / 關於我</p><h2>About.</h2>
-        <div class="bio">
-          <h3>Hi, I'm Suguru.</h3>
-          <p>我是一位教學者，也是持續學習的創作者。分享 Python 程式設計、人工智慧與自動化，以及 DaVinci Resolve 影像創作的知識。希望讓學習成為日常。</p>
+      </a>
+    )}
+    {recent.length > 0 && (
+      <section class="shelf" id="journal">
+        <div class="shelfhead"><h2>最新文章</h2><a class="more" href="/articles.html">所有文章</a></div>
+        <div class:list={['grid', { solo: recent.length === 1, pair: recent.length === 2 }]}>
+          {recent.map(article => <ArticleCard article={article} />)}
         </div>
-      </div>
-    </section>
+      </section>
+    )}
+    {videoLibrary.length > 0 && (
+      <section class="shelf" id="videos">
+        <div class="shelfhead"><h2>教學影片</h2><a class="more" href="/videos.html">查看全部</a></div>
+        <div class="grid">
+          {videoLibrary.slice(0, 3).map(video => <VideoCard video={video} />)}
+        </div>
+      </section>
+    )}
+    <nav id="resources" aria-label="課程分類" class="course-list">
+      {courses.map(course => <a href={course.url}>{course.title}</a>)}
+    </nav>
   </main>
-<script>
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) {
-        e.target.classList.add('shown');
-        observer.unobserve(e.target);
-      }
-    }, { threshold: 0.05 });
-    document.body.classList.add('motion');
-    document.querySelectorAll('.resources,.section').forEach(n => observer.observe(n));
-  }
-</script>
+  <script>
+    // Bookmarks from the previous one-page layout.
+    function checkAbout() {
+      if (location.hash === '#about') location.replace('/about.html');
+    }
+    window.addEventListener('hashchange', checkAbout);
+    checkAbout();
+  </script>
 </Layout>
