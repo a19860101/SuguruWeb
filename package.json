@@ -1,0 +1,22 @@
+{
+  "name": "suguru-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "npm run build && node --test site.test.mjs"
+  },
+  "dependencies": {
+    "astro": "5.10.2",
+    "entities": "6.0.1",
+    "unified": "11.0.5",
+    "remark-parse": "11.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-rehype": "11.1.2",
+    "rehype-stringify": "10.0.1",
+    "unist-util-visit": "5.0.0",
+    "highlight.js": "11.10.0"
+  }
+}

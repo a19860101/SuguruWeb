@@ -1,0 +1,17 @@
+---
+import { youtubeUrl } from '../videos-data.js';
+const { video, archive = false } = Astro.props;
+const playlist = video.type === 'playlist';
+---
+<article class="watch-card" data-video={video.id} data-category={video.category} data-kind={video.type}>
+  <a class="card" href={'/videos.html?id=' + encodeURIComponent(video.id)}>
+    <div class="cover video-thumb" aria-hidden="true">
+      <span class="fallback">{playlist ? 'Playlist' : 'Suguru.'}</span>
+      {!playlist && <img src={'https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg'} alt="" loading="lazy" onerror="this.hidden=true" />}
+      <span class="play"></span>
+    </div>
+    <div class="info"><span>{video.category}</span><span>{playlist ? '播放清單' : '影片'}</span></div>
+    <h3 class="name">{video.title}</h3>
+  </a>
+  {archive && <a class="watch-external" href={youtubeUrl(video)} target="_blank" rel="noopener noreferrer">在 YouTube 觀看</a>}
+</article>

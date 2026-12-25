@@ -1,0 +1,52 @@
+---
+import Layout from './Layout.astro';
+const { course, courses } = Astro.props;
+---
+<Layout title={course.title} description={course.desc}>
+  <main class="wrap archive">
+    <a class="back" href="/#resources">← 所有教學資源</a>
+    <div class="archive-heading">
+      <p class="label" id="category">{course.tag}</p>
+      <h1 id="course-title">{course.title}</h1>
+      <p id="course-desc">{course.desc}</p>
+    </div>
+    <div class="archive-layout">
+      <aside>
+        <p class="label">課程分類 / COURSES</p>
+        <nav id="course-nav" aria-label="課程分類">
+          {courses.map(c => <a class="course-link" href={c.url}
+            aria-current={c.id === course.id ? 'page' : undefined}>{c.title}</a>)}
+        </nav>
+      </aside>
+      <section class="archive-body">
+        <h2>Lessons.</h2>
+        <p>選擇章節與資源類型開始學習。</p>
+        <div class="filters" aria-label="資源類型">
+          {['全部','講義','筆記','簡報'].map((type, i) =>
+            <button data-filter={type} aria-pressed={String(!i)}>{type}</button>)}
+        </div>
+        <div id="lessons">
+          {course.items.map((item, i) => (
+            <article class="lesson" data-type={item.type}>
+              <span class="lesson-number">{String(i + 1).padStart(2,'0')}</span>
+              <div class="lesson-title"><small>{item.type}</small><h3>{item.title}</h3></div>
+              <a class="lesson-open" href={item.url}>開啟資源 ↗</a>
+            </article>
+          ))}
+          <p class="pending" hidden={course.items.length > 0}>此分類目前沒有資源。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const lessons = document.querySelectorAll<HTMLElement>('.lesson');
+  for (const button of buttons) button.onclick = () => {
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+    const filter = button.dataset.filter;
+    for (const row of lessons) row.hidden = filter !== '全部' && row.dataset.type !== filter;
+    document.querySelector<HTMLElement>('#lessons .pending')!.hidden =
+      Array.from(lessons).some(row => !row.hidden);
+  };
+</script>
+</Layout>

@@ -1,0 +1,44 @@
+---
+import Layout from '../Layout.astro';
+import VideoCard from '../VideoCard.astro';
+import { videoLibrary } from '../../videos-data.js';
+---
+<Layout title="教學影片">
+<main class="wrap archive">
+<h1 class="page-title">教學影片</h1>
+<section id="watch-player" class="watch-player" hidden>
+<div class="watch-heading">
+<div>
+<p class="label">NOW PLAYING</p>
+<h2 id="watch-title">
+</h2>
+</div>
+<button id="close-player" class="slide-action" type="button">關閉 ×</button>
+</div>
+<div class="slide-stage" id="watch-stage">
+</div>
+<p class="slide-hint">如果影片無法嵌入播放，請使用 YouTube 原始連結。</p>
+<div class="reader-tools">
+<a id="youtube-link" class="slide-action" target="_blank" rel="noopener noreferrer">在 YouTube 觀看 ↗</a>
+<button id="watch-fullscreen" type="button">全螢幕 ⛶</button>
+</div>
+<p id="watch-status" role="status">
+</p>
+</section>
+<section>
+
+<div class="filters" id="video-filters" aria-label="主題分類">
+</div>
+<div class="filters" id="type-filters" aria-label="內容類型">
+</div>
+<p id="video-count" role="status">
+</p>
+<div class="grid watch-grid" id="watch-list">
+  {videoLibrary.map(video => <VideoCard video={video} archive />)}
+  <p class="pending" hidden>此分類尚未新增影片。</p>
+</div>
+</section>
+</main>
+<script src="../../videos-page.js">
+</script>
+</Layout>

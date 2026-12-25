@@ -1,0 +1,27 @@
+---
+const { article, banner = false } = Astro.props;
+const waves = Array.from({ length: 62 }, (_, i) =>
+  `M-10 ${322+i*4.35} C215 ${420+i*4.2} 332 ${234+i*4.95} 555 ${206+i*4.8} S810 ${275+i*4.8} 1020 ${140+i*5.4}`);
+---
+{article.cover ? (
+  <img src={article.cover} alt="" loading={banner ? 'eager' : 'lazy'} onerror="this.hidden=true" />
+) : !banner && article.group === 'video_editing' ? (
+  <svg viewBox="0 0 640 400" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <rect width="640" height="400" fill="var(--teal)" />
+    {Array.from({length: 99}, (_, i) => {
+      const x = 26 + 6*i;
+      const level = 4 + 142 * (Math.sin(i / 98 * Math.PI) ** 1.2) *
+        (.58 + .29*Math.sin(.23*i) + .13*Math.cos(.42*i)) * (.74 + .26*Math.cos(1.64*i));
+      return <line x1={x} x2={x} y1={200-level} y2={200+level} stroke="var(--mint)" stroke-width="2.4" stroke-linecap="round" />;
+    })}
+  </svg>
+) : (
+  <svg class="landscape" viewBox={banner ? '0 0 1000 400' : '360 0 640 400'}
+       preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <rect width="1000" height="400" fill="var(--mint)" />
+    <circle cx="754" cy="157" r="103" fill="var(--soft)" />
+    <g stroke="var(--teal)" stroke-width="1.85" fill="none">
+      {waves.map(d => <path d={d} />)}
+    </g>
+  </svg>
+)}

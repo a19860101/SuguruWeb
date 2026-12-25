@@ -1,0 +1,64 @@
+---
+import { catalog } from './catalog.js';
+import { buildIndex } from './search-index.js';
+import { videoLibrary } from '../videos-data.js';
+const index = buildIndex(await catalog(), videoLibrary);
+---
+<dialog id="find" aria-label="全域搜尋" data-index={JSON.stringify(index)}>
+  <div class="pad">
+    <form class="dialogbar" role="search" action="/search.html">
+      <input type="search" name="q" placeholder="搜尋文章或教學影片標題" aria-label="搜尋文章或教學影片標題" autocomplete="off" />
+      <button class="close" type="button" aria-label="關閉搜尋">×</button>
+    </form>
+    <p role="status"></p>
+    <div class="matches"></div>
+    <a class="more" href="/search.html">進階搜尋與篩選</a>
+  </div>
+</dialog>
+<script>
+  import { searchIndex } from './search-index.js';
+  const dialog = document.querySelector<HTMLDialogElement>('#find')!;
+  const index = JSON.parse(dialog.dataset.index!);
+  const input = dialog.querySelector('input')!;
+  const results = dialog.querySelector('.matches')!;
+  const advanced = dialog.querySelector('a')!;
+
+  function update() {
+    const hits = searchIndex(index, input.value);
+    dialog.querySelector('p')!.textContent = hits.length ? '找到 ' + hits.length + ' 筆結果' : '沒有符合的結果，請更換關鍵字。';
+    results.replaceChildren(...hits.map(item => {
+      const a = document.createElement('a');
+      a.href = item.url;
+      const type = document.createElement('small');
+      type.textContent = item.type;
+      a.append(item.title, type);
+      return a;
+    }));
+    results.scrollTop = 0;
+    advanced.href = '/search.html?q=' + encodeURIComponent(input.value);
+  }
+
+  function showSearch() {
+    input.value = '';
+    update();
+    dialog.showModal();
+    input.focus();
+  }
+
+  document.querySelector('#search')!.addEventListener('click', event => {
+    if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    showSearch();
+  });
+  input.oninput = update;
+  dialog.querySelector('button')!.onclick = () => dialog.close();
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+  document.addEventListener('keydown', event => {
+    if (event.isComposing || dialog.open || !dialog.showModal) return;
+    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable]')) return;
+    if (event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
+      event.preventDefault();
+      showSearch();
+    }
+  });
+</script>

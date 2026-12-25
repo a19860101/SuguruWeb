@@ -1,5 +1,8 @@
 ---
-title: Davinci Resolve常用快捷鍵
+title: DaVinci Resolve 常用快捷鍵
+date: 2026-12-11
+featured: true
+summary: 對照 Windows 與 Mac 的快捷鍵，快速查找剪輯與調色面板的常用操作。
 type: 講義
 publish: true 
 ---

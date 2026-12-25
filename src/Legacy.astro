@@ -1,0 +1,50 @@
+---
+import { catalog } from './catalog.js';
+const courses = await catalog();
+const { mode } = Astro.props;
+---
+<div hidden id="legacy" data-mode={mode} data-courses={JSON.stringify(courses)}></div>
+<script>
+  const { mode, courses: data } = document.getElementById('legacy')!.dataset;
+  const courses = JSON.parse(data!);
+  const p = new URLSearchParams(location.search);
+  const group = p.get('group');
+  const target = p.get('resource');
+  const course = group ? courses.find(c => c.id === group)
+    : courses[Number(p.get(mode === 'course' ? 'id' : 'course') ?? 0)];
+  const item = target ? course?.items.find(i => i.path === target)
+    : course?.items[Number(p.get('lesson') ?? (mode === 'slides' ? 2 : 0))];
+  if (mode === 'course') {
+    location.replace((course ?? courses[0]).url + location.hash);
+  } else if (mode === 'reader' && item?.id && p.size) {
+    location.replace(item.url + location.hash);
+  } else if (mode === 'slides') {
+    const back = document.querySelector<HTMLAnchorElement>('#slide-back')!;
+    if (course) back.href = course.url;
+    if (item?.type === '簡報') {
+      const url = '/' + item.path.split('/').map(encodeURIComponent).join('/');
+      const stage = document.getElementById('slide-stage')!;
+      const button = document.querySelector<HTMLButtonElement>('#fullscreen')!;
+      const status = document.getElementById('slide-status')!;
+      document.getElementById('slide-title')!.textContent = item.title;
+      document.title = item.title + ' — Suguru.';
+      document.querySelector<HTMLIFrameElement>('#slide-frame')!.src = url;
+      stage.hidden = false;
+      for (const a of document.querySelectorAll<HTMLAnchorElement>('#original,#download')) {
+        a.href = url;
+        a.hidden = false;
+      }
+      button.disabled = false;
+      status.textContent = '簡報閱讀模式';
+      button.onclick = async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await stage.requestFullscreen();
+        } catch { status.textContent = '此瀏覽器不支援全螢幕，請使用另開簡報。'; }
+      };
+      document.addEventListener('fullscreenchange', () => {
+        button.textContent = document.fullscreenElement ? '退出全螢幕' : '全螢幕播放 ⛶';
+      });
+    }
+  }
+</script>

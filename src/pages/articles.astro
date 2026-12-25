@@ -1,0 +1,20 @@
+---
+import Layout from '../Layout.astro';
+import { catalog } from '../catalog.js';
+import { articlesFor } from '../articles.js';
+import ArticleCard from '../ArticleCard.astro';
+const courses = await catalog();
+const { articles } = articlesFor(courses);
+---
+<Layout title="所有文章">
+  <main class="wrap archive">
+    <h1 class="page-title">所有文章</h1>
+    <div class:list={['grid', { pair: articles.length === 2 }]}>
+      {articles.map(article => <ArticleCard article={article} />)}
+    </div>
+    {!articles.length && <p>目前尚無文章。</p>}
+    <nav aria-label="課程分類" class="course-list">
+      {courses.map(course => <a href={course.url}>{course.title}</a>)}
+    </nav>
+  </main>
+</Layout>
