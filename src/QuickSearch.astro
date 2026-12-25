@@ -7,7 +7,7 @@ const index = buildIndex(await catalog(), videoLibrary);
 <dialog id="find" aria-label="全域搜尋" data-index={JSON.stringify(index)}>
   <div class="pad">
     <form class="dialogbar" role="search" action="/search.html">
-      <input type="search" name="q" placeholder="搜尋文章、教學影片與課程" aria-label="搜尋文章、教學影片與課程" autocomplete="off" />
+      <input type="search" name="q" placeholder="搜尋文章或教學影片標題" aria-label="搜尋文章或教學影片標題" autocomplete="off" />
       <button class="close" type="button" aria-label="關閉搜尋">×</button>
     </form>
     <p role="status"></p>
@@ -25,7 +25,7 @@ const index = buildIndex(await catalog(), videoLibrary);
 
   function update() {
     const hits = searchIndex(index, input.value);
-    dialog.querySelector('p')!.textContent = hits.length ? '找到 ' + hits.length + ' 項資源' : '沒有符合的結果，請更換關鍵字。';
+    dialog.querySelector('p')!.textContent = hits.length ? '找到 ' + hits.length + ' 筆結果' : '沒有符合的結果，請更換關鍵字。';
     results.replaceChildren(...hits.map(item => {
       const a = document.createElement('a');
       a.href = item.url;

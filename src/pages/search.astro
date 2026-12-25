@@ -1,17 +1,15 @@
 ---
 import Layout from '../Layout.astro';
-import { catalog } from '../catalog.js';
-const courses = await catalog();
 ---
 <Layout title="全域搜尋">
 <main class="wrap archive">
 <a class="back" href="/">← 返回首頁</a>
 <div>
 <h1 class="page-title">全域搜尋</h1>
-<p>探索所有課程、教材與影音教學。</p>
+<p>只比對文章和教學影片的標題。</p>
 <form id="search-form" class="search-bar" role="search">
-<label for="query" class="sr-only">搜尋關鍵字</label>
-<input id="query" type="search" placeholder="搜尋文章、教學影片與課程" autocomplete="off">
+<label for="query" class="sr-only">搜尋文章或教學影片標題</label>
+<input id="query" type="search" placeholder="搜尋文章或教學影片標題" autocomplete="off">
 <button type="submit">搜尋</button>
 </form>
 </div>
@@ -21,7 +19,7 @@ const courses = await catalog();
 </div>
 <p id="search-count" role="status" aria-live="polite">
 </p>
-<div id="search-results" data-courses={JSON.stringify(courses)}>
+<div id="search-results">
 </div>
 </section>
 </main>

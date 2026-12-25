@@ -8,7 +8,7 @@ import { articlesFor } from './src/articles.js';
 import { buildIndex, searchIndex } from './src/search-index.js';
 
 const read = path => readFileSync('dist/' + path, 'utf8');
-const courses = JSON.parse(decodeHTML(read('search.html').match(/data-courses="([^"]+)"/)[1]));
+const courses = JSON.parse(decodeHTML(read('course.html').match(/data-courses="([^"]+)"/)[1]));
 
 test('the home page links to each static course, including empty ones', () => {
   const home = read('index.html');
@@ -72,11 +72,39 @@ test('home, archive, navigation and video cards use the real catalog', () => {
   }
 });
 
-test('search combines multiple words, video links work from nested article URLs', () => {
+test('quick search and the search page share only article and single-video titles', () => {
   const index = buildIndex(courses, videoLibrary);
+  for (const page of ['index.html', 'search.html']) {
+    const data = read(page).match(/data-index="([^"]+)"/)[1];
+    assert.deepEqual(JSON.parse(decodeHTML(data)), index);
+  }
+  assert.deepEqual(index.map(x => x.title), [
+    ...articlesFor(courses).articles.map(x => x.title),
+    ...videoLibrary.filter(v => v.type === 'video').map(v => v.title),
+  ]);
   for (const item of index) {
     assert.ok(item.url.startsWith('/'));
-    assert.ok(searchIndex(index, item.category + ' ' + item.title, item.type).includes(item));
+    assert.ok(searchIndex(index, item.title, item.type).includes(item));
   }
-  assert.deepEqual(searchIndex(index, 'no_such_resource_45678'), []);
+});
+
+test('matches only titles, never categories, descriptions, labels, slides or playlists', () => {
+  const index = buildIndex([{
+    title: '剪輯課程', desc: '軟體操作', items: [
+      { id: 'a', title: '常用快捷鍵', summary: '快速查找', type: '講義', url: '/a' },
+      { title: '課堂簡報', type: '簡報', url: '/slides' },
+    ],
+  }], [
+    { id: 'v', type: 'video', title: 'Anim Curves 動畫', category: '特效', label: 'Tutorial' },
+    { id: 'p', type: 'playlist', title: '系列播放清單' },
+  ]);
+  assert.equal(index.length, 2);
+  for (const query of ['剪輯課程', '軟體操作', '快速查找', '講義', '文章', '課堂簡報',
+    '特效', 'Tutorial', '教學影片', '系列播放清單', '動畫 特效']) {
+    assert.deepEqual(searchIndex(index, query), []);
+  }
+  assert.deepEqual(searchIndex(index, '快捷', '文章'), [index[0]]);
+  assert.deepEqual(searchIndex(index, '動畫 ＡＮＩＭ', '教學影片'), [index[1]]);
+  assert.deepEqual(searchIndex(index, '動畫', '文章'), []);
+  assert.equal(index[1].url, '/videos.html?id=v');
 });
